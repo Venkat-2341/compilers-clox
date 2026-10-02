@@ -45,6 +45,7 @@ typedef enum {
   PREC_FACTOR,      // * / :- 7
   PREC_UNARY,       // ! - :- 8
   PREC_CALL,        // . () :- 9
+  PREC_INCREMENT,   // ~ :- 10
   PREC_PRIMARY      // [primary] :- 10
 } Precedence;
 //< precedence
@@ -638,6 +639,11 @@ static void binary(bool canAssign) {
     default: return; // Unreachable.
   }
 }
+
+static void incrmt(bool canAssign) {
+  emitByte(OP_INCREMENT);
+}
+
 //< Compiling Expressions binary
 //> Calls and Functions compile-call
 static void call(bool canAssign) {
@@ -899,6 +905,7 @@ ParseRule rules[] = {
   [TOKEN_SEMICOLON]     = {NULL,     NULL,   PREC_NONE},
   [TOKEN_SLASH]         = {NULL,     binary, PREC_FACTOR},
   [TOKEN_STAR]          = {NULL,     binary, PREC_FACTOR},
+  [TOKEN_INCREMENT]     = {NULL,     incrmt, PREC_INCREMENT},
 /* Compiling Expressions rules < Types of Values table-not
   [TOKEN_BANG]          = {NULL,     NULL,   PREC_NONE},
 */

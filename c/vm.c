@@ -685,6 +685,17 @@ static InterpretResult run() {
         }
         break;
       }
+      case OP_INCREMENT: {
+        if (IS_NUMBER(peek(0))) {
+          double a = AS_NUMBER(pop());
+          push(NUMBER_VAL(a + 1));
+        }
+        else {
+          runtimeError("Operand must be a number.");
+          return INTERPRET_RUNTIME_ERROR;
+        }
+        break;
+      }
       /*
       CUSTOM:
       case OP_LESS: {
