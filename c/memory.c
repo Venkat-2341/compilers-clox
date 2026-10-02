@@ -250,7 +250,7 @@ static void markRoots() {
 //< mark-open-upvalues
 //> mark-globals
 
-  markTable(&vm.globals);
+  markGlobals(&vm.globals);
 //< mark-globals
 //> call-mark-compiler-roots
   markCompilerRoots();

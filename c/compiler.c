@@ -13,6 +13,7 @@
 #include "memory.h"
 //< Garbage Collection compiler-include-memory
 #include "scanner.h"
+#include "globals.h"
 //> Compiling Expressions include-debug
 
 #ifdef DEBUG_PRINT_CODE
@@ -508,6 +509,17 @@ static void addLocal(Token name) {
   local->isCaptured = false;
 //< Closures init-is-captured
 }
+
+static uint8_t identifierGlobal(Token* name) {
+  
+  if(vm.globals.globalsCount == UINT8_COUNT) {
+    error("Too many global variables in the script.");
+    return 0;
+  }
+  ObjString* varStr = copyString(name->start, name->length);
+  return allocateGlobalSlot(varStr, &vm.globals);
+}
+
 //< Local Variables add-local
 //> Local Variables declare-variable
 static void declareVariable() {
@@ -529,6 +541,7 @@ static void declareVariable() {
 //< existing-in-scope
   addLocal(*name);
 }
+
 //< Local Variables declare-variable
 //> Global Variables parse-variable
 static uint8_t parseVariable(const char* errorMessage) {
@@ -543,9 +556,9 @@ static uint8_t parseVariable(const char* errorMessage) {
   declareVariable();
   if (current->scopeDepth > 0) return 0;
 
-//< Local Variables parse-local
-  return identifierConstant(&parser.previous);
+  return identifierGlobal(&parser.previous);
 }
+
 //< Global Variables parse-variable
 //> Local Variables mark-initialized
 static void markInitialized() {
@@ -738,7 +751,7 @@ static void namedVariable(Token name, bool canAssign) {
     setOp = OP_SET_UPVALUE;
 //< Closures named-variable-upvalue
   } else {
-    arg = identifierConstant(&name);
+    arg = identifierGlobal(&name);
     getOp = OP_GET_GLOBAL;
     setOp = OP_SET_GLOBAL;
   }

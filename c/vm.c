@@ -21,6 +21,7 @@
 //< vm-include-debug
 //> Strings vm-include-object-memory
 #include "object.h"
+#include "globals.h"
 #include "memory.h"
 //< Strings vm-include-object-memory
 #include "vm.h"
@@ -89,7 +90,7 @@ static void runtimeError(const char* format, ...) {
 static void defineNative(const char* name, NativeFn function) {
   push(OBJ_VAL(copyString(name, (int)strlen(name))));
   push(OBJ_VAL(newNative(function)));
-  tableSet(&vm.globals, AS_STRING(vm.stack[0]), vm.stack[1]);
+  setGlobalValue(AS_STRING(vm.stack[0]), &vm.globals, vm.stack[1]);
   pop();
   pop();
 }
@@ -129,8 +130,7 @@ void initVM() {
   vm.grayStack = NULL;
 //< Garbage Collection init-gray-stack
 //> Global Variables init-globals
-
-  initTable(&vm.globals);
+  
 //< Global Variables init-globals
 //> Hash Tables init-strings
   initTable(&vm.strings);
@@ -150,7 +150,7 @@ void initVM() {
 
 void freeVM() {
 //> Global Variables free-globals
-  freeTable(&vm.globals);
+  // freeTable(&vm.globals);
 //< Global Variables free-globals
 //> Hash Tables free-strings
   freeTable(&vm.strings);
@@ -538,32 +538,32 @@ static InterpretResult run() {
 //< Local Variables interpret-set-local
 //> Global Variables interpret-get-global
       case OP_GET_GLOBAL: {
-        ObjString* name = READ_STRING();
-        Value value;
-        if (!tableGet(&vm.globals, name, &value)) {
-          runtimeError("Undefined variable '%s'.", name->chars);
+        uint8_t idx = READ_BYTE();
+        if (!vm.globals.globalsDefined[idx]) {
+          runtimeError("Undefined variable '%s'.", vm.globals.globalsName[idx]->chars);
           return INTERPRET_RUNTIME_ERROR;
         }
-        push(value);
+        push(vm.globals.globalsValue[idx]);
         break;
       }
 //< Global Variables interpret-get-global
 //> Global Variables interpret-define-global
       case OP_DEFINE_GLOBAL: {
-        ObjString* name = READ_STRING();
-        tableSet(&vm.globals, name, peek(0));
+        uint8_t idx = READ_BYTE();
+        vm.globals.globalsDefined[idx] = true;
+        vm.globals.globalsValue[idx] = peek(0);
         pop();
         break;
       }
 //< Global Variables interpret-define-global
 //> Global Variables interpret-set-global
       case OP_SET_GLOBAL: {
-        ObjString* name = READ_STRING();
-        if (tableSet(&vm.globals, name, peek(0))) {
-          tableDelete(&vm.globals, name); // [delete]
-          runtimeError("Undefined variable '%s'.", name->chars);
+        uint8_t idx = READ_BYTE();
+        if (!vm.globals.globalsDefined[idx]) {
+          runtimeError("Undefined variable '%s'.", vm.globals.globalsName[idx]->chars);
           return INTERPRET_RUNTIME_ERROR;
         }
+        vm.globals.globalsValue[idx] = peek(0);
         break;
       }
 //< Global Variables interpret-set-global

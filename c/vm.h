@@ -13,6 +13,7 @@
 //< Hash Tables vm-include-table
 //> vm-include-value
 #include "value.h"
+#include "globals.h"
 //< vm-include-value
 //> stack-max
 
@@ -55,7 +56,7 @@ typedef struct {
   Value* stackTop;
 //< vm-stack
 //> Global Variables vm-globals
-  Table globals;
+  Globals globals;
 //< Global Variables vm-globals
 //> Hash Tables vm-strings
   Table strings;
