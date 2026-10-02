@@ -4,6 +4,7 @@
 //< Types of Values include-stdarg
 //> vm-include-stdio
 #include <stdio.h>
+#include <stdlib.h>
 //> Strings vm-include-string
 #include <string.h>
 //< Strings vm-include-string
@@ -928,7 +929,8 @@ InterpretResult interpret(const char* source) {
   ObjFunction* function = compile(source);
   if (function == NULL) return INTERPRET_COMPILE_ERROR;
 
-  printByteCodes(function);
+  if (getenv("CLOX_DUMP")) 
+    printByteCodes(function);
   push(OBJ_VAL(function));
 //< Calls and Functions interpret-stub
 /* Calls and Functions interpret-stub < Calls and Functions interpret
