@@ -14,7 +14,6 @@ typedef struct {
 } Globals;
 
 uint8_t allocateGlobalSlot(ObjString* variableString, Globals* globals);
-bool setGlobalValue(ObjString* variableString, Globals* globals, Value value);
 void markGlobals(Globals* globals);
 
 #endif

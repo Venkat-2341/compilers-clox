@@ -91,7 +91,10 @@ static void runtimeError(const char* format, ...) {
 static void defineNative(const char* name, NativeFn function) {
   push(OBJ_VAL(copyString(name, (int)strlen(name))));
   push(OBJ_VAL(newNative(function)));
-  setGlobalValue(AS_STRING(vm.stack[0]), &vm.globals, vm.stack[1]);
+  ObjString* varStr = AS_STRING(vm.stack[0]);
+  uint8_t idx = allocateGlobalSlot(varStr, &vm.globals);
+  vm.globals.globalsValue[idx] = vm.stack[1];
+  vm.globals.globalsDefined[idx] = true;
   pop();
   pop();
 }

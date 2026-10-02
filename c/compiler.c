@@ -1139,7 +1139,9 @@ static void classDeclaration() {
   declareVariable();
 
   emitBytes(OP_CLASS, nameConstant);
-  defineVariable(nameConstant);
+
+  uint8_t classSlot = identifierGlobal(&className);
+  defineVariable(classSlot);
 
 //> Methods and Initializers create-class-compiler
   ClassCompiler classCompiler;
