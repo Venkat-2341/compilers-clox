@@ -1,0 +1,2 @@
+fun f() {}
+print f~(); // expect runtime error: Operand must be a number.

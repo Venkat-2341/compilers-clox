@@ -1,0 +1,17 @@
+// The result of ~ can be stored back explicitly.
+var a = 1;
+a = a~;
+print a; // expect: 2
+a = a~~;
+print a; // expect: 4
+
+{
+  var b = 5;
+  b = b~;
+  print b; // expect: 6
+}
+
+// ~ on the right-hand side of an assignment expression.
+var c;
+print c = 7~; // expect: 8
+print c;      // expect: 8

@@ -1,0 +1,11 @@
+fun f() { return 5; }
+fun g(x) { return x * 2; }
+
+print f()~;      // expect: 6
+print g(3)~;     // expect: 7
+print g(3~);     // expect: 8
+print g(f()~)~;  // expect: 13
+print -f()~;     // expect: -6
+
+fun h(n) { return n~; }
+print h(h(1));   // expect: 3

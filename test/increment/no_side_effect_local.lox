@@ -1,0 +1,10 @@
+{
+  var a = 10;
+  print a~;  // expect: 11
+  print a;   // expect: 10
+  {
+    var b = a~~;
+    print b; // expect: 12
+    print a; // expect: 10
+  }
+}

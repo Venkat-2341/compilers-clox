@@ -1,0 +1,6 @@
+var a = 1;
+print a~;           // expect: 2
+var s = "x";
+print 1 +
+  s~;               // expect runtime error: Operand must be a number.
+print "unreachable";

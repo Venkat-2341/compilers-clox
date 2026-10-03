@@ -1,0 +1,13 @@
+fun counter() {
+  var i = 0;
+  fun next() {
+    i = i~;
+    return i;
+  }
+  return next;
+}
+
+var c = counter();
+print c(); // expect: 1
+print c(); // expect: 2
+print c()~; // expect: 4

@@ -1,0 +1,10 @@
+// ~ yields a new value; it never modifies the variable.
+var a = 1;
+print a~;  // expect: 2
+print a;   // expect: 1
+print a~~; // expect: 3
+print a;   // expect: 1
+
+var b = a~;
+print a;   // expect: 1
+print b;   // expect: 2

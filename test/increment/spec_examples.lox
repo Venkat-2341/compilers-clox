@@ -1,0 +1,6 @@
+// The examples given in the assignment spec (Section 1.2).
+print 1~;  // expect: 2
+print -1~; // expect: -2
+print 1~~; // expect: 3
+var a = 1; print a ~; print a; // expect: 2
+// expect: 1
