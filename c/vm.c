@@ -979,7 +979,7 @@ InterpretResult interpret(Chunk* chunk) {
 // //< interpret
 
 InterpretResult runFunction(ObjFunction* function) {
-  if (getenv("CLOX_DUMP")) printByteCodes(function);
+  printByteCodes(function);
   push(OBJ_VAL(function));
   ObjClosure* closure = newClosure(function);
   pop();

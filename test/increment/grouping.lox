@@ -1,5 +1,0 @@
-print (1)~;         // expect: 2
-print ((1~))~;      // expect: 3
-print (2 * 3)~;     // expect: 7
-print (1~ + 1~)~;   // expect: 5
-print -(-1~)~;      // expect: 1

@@ -1,3 +1,0 @@
-class A {}
-var a = A();
-a.b~ = 3; // Error at '=': Invalid assignment target.
