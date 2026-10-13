@@ -1,5 +1,9 @@
 //> Chunks of Bytecode main-c
 //> Scanning on Demand main-includes
+#include "object.h"
+#include "compiler.h"
+#include "serialize.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,6 +20,42 @@
 #include "vm.h"
 //< A Virtual Machine main-include-vm
 //> Scanning on Demand repl
+
+static char* outputPath(const char* path) {
+  size_t len = strlen(path);
+  char* out = (char*)malloc(len + 6); // .loxc and '\0'
+
+  strcpy(out, path);
+
+  char* dot = strrchr(out, '.'); // last occurence of '.'
+  char* slash = strrchr(out, '/'); // last occurence of '/'
+
+  if (dot != NULL && (slash == NULL || dot > slash)) {
+    *dot = '\0';
+  }
+  strcat(out, ".loxc");
+  return out;
+}
+
+static void compileFile(const char* path) {
+  char* source = readFile(path);           
+  ObjFunction* function = compile(source);  
+  free(source);
+  if (function == NULL) exit(65);           
+
+  char* out = outputPath(path);
+  if (!writeCompiled(function, out)) exit(74);  
+  free(out);
+}
+
+static void runCompiled(const char* path) {
+  char* f = outputPath(path);                 
+  ObjFunction* function = readCompiled(f); 
+  free(f);
+  if (function == NULL) exit(74);
+  InterpretResult result = runFunction(function);  
+  if (result == INTERPRET_RUNTIME_ERROR) exit(70);
+}
 
 static void repl() {
   char line[1024];
@@ -135,8 +175,15 @@ int main(int argc, const char* argv[]) {
   if (argc == 1) {
     repl();
   } else if (argc == 2) {
-    runFile(argv[1]);
-  } else {
+    runFile(argv[1]); // normal case(compile + run) together
+  } 
+  else if (argc == 3 && strcmp(argv[1], "-c") == 0) {
+    compileFile(argv[2]);
+  }
+  else if (argc == 3 && strcmp(argv[1], "-r") == 0) {
+    runCompiled(argv[2]);
+  }
+  else {
     fprintf(stderr, "Usage: clox [path]\n");
     exit(64);
   }

@@ -101,6 +101,7 @@ InterpretResult interpret(Chunk* chunk);
 */
 //> Scanning on Demand vm-interpret-h
 InterpretResult interpret(const char* source);
+InterpretResult runFunction(ObjFunction* function);
 //< Scanning on Demand vm-interpret-h
 //> push-pop
 void push(Value value);

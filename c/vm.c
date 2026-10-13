@@ -921,59 +921,77 @@ InterpretResult interpret(Chunk* chunk) {
   vm.ip = vm.chunk->code;
   return run();
 */
-//> Scanning on Demand vm-interpret-c
-InterpretResult interpret(const char* source) {
-/* Scanning on Demand vm-interpret-c < Compiling Expressions interpret-chunk
-  compile(source);
-  return INTERPRET_OK;
-*/
-/* Compiling Expressions interpret-chunk < Calls and Functions interpret-stub
-  Chunk chunk;
-  initChunk(&chunk);
+// //> Scanning on Demand vm-interpret-c
+// InterpretResult interpret(const char* source) {
+// /* Scanning on Demand vm-interpret-c < Compiling Expressions interpret-chunk
+//   compile(source);
+//   return INTERPRET_OK;
+// */
+// /* Compiling Expressions interpret-chunk < Calls and Functions interpret-stub
+//   Chunk chunk;
+//   initChunk(&chunk);
 
-  if (!compile(source, &chunk)) {
-    freeChunk(&chunk);
-    return INTERPRET_COMPILE_ERROR;
-  }
+//   if (!compile(source, &chunk)) {
+//     freeChunk(&chunk);
+//     return INTERPRET_COMPILE_ERROR;
+//   }
 
-  vm.chunk = &chunk;
-  vm.ip = vm.chunk->code;
-*/
-//> Calls and Functions interpret-stub
-  ObjFunction* function = compile(source);
-  if (function == NULL) return INTERPRET_COMPILE_ERROR;
+//   vm.chunk = &chunk;
+//   vm.ip = vm.chunk->code;
+// */
+// //> Calls and Functions interpret-stub
+//   ObjFunction* function = compile(source);
+//   if (function == NULL) return INTERPRET_COMPILE_ERROR;
 
-  if (getenv("CLOX_DUMP")) 
-    printByteCodes(function);
+//   if (getenv("CLOX_DUMP")) 
+//     printByteCodes(function);
+//   push(OBJ_VAL(function));
+// //< Calls and Functions interpret-stub
+// /* Calls and Functions interpret-stub < Calls and Functions interpret
+//   CallFrame* frame = &vm.frames[vm.frameCount++];
+//   frame->function = function;
+//   frame->ip = function->chunk.code;
+//   frame->slots = vm.stack;
+// */
+// /* Calls and Functions interpret < Closures interpret
+//   call(function, 0);
+// */
+// //> Closures interpret
+//   ObjClosure* closure = newClosure(function);
+//   pop();
+//   push(OBJ_VAL(closure));
+//   call(closure, 0);
+// //< Closures interpret
+// //< Scanning on Demand vm-interpret-c
+// //> Compiling Expressions interpret-chunk
+
+// /* Compiling Expressions interpret-chunk < Calls and Functions end-interpret
+//   InterpretResult result = run();
+
+//   freeChunk(&chunk);
+//   return result;
+// */
+// //> Calls and Functions end-interpret
+//   return run();
+// //< Calls and Functions end-interpret
+// //< Compiling Expressions interpret-chunk
+// }
+// //< interpret
+
+InterpretResult runFunction(ObjFunction* function) {
+  if (getenv("CLOX_DUMP")) printByteCodes(function);
   push(OBJ_VAL(function));
-//< Calls and Functions interpret-stub
-/* Calls and Functions interpret-stub < Calls and Functions interpret
-  CallFrame* frame = &vm.frames[vm.frameCount++];
-  frame->function = function;
-  frame->ip = function->chunk.code;
-  frame->slots = vm.stack;
-*/
-/* Calls and Functions interpret < Closures interpret
-  call(function, 0);
-*/
-//> Closures interpret
   ObjClosure* closure = newClosure(function);
   pop();
   push(OBJ_VAL(closure));
   call(closure, 0);
-//< Closures interpret
-//< Scanning on Demand vm-interpret-c
-//> Compiling Expressions interpret-chunk
 
-/* Compiling Expressions interpret-chunk < Calls and Functions end-interpret
-  InterpretResult result = run();
-
-  freeChunk(&chunk);
-  return result;
-*/
-//> Calls and Functions end-interpret
   return run();
-//< Calls and Functions end-interpret
-//< Compiling Expressions interpret-chunk
 }
-//< interpret
+
+InterpretResult interpret(const char* source) {
+  ObjFunction* function = compile(source);
+  if (function == NULL) return INTERPRET_COMPILE_ERROR;
+
+  return runFunction(function);
+}
