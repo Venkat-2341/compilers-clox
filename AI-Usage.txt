@@ -1,0 +1,6 @@
+AI was used to generate the following code:-
+
+Test cases in `tests/` folder were used to check if the lox code breaks existing features or not.
+Execution was automated using this script generated using AI:- `tools/run_tests.txt`
+
+vm.c: 94 - 97 (Native functions)
