@@ -4,3 +4,5 @@ Test cases in `tests/` folder were used to check if the lox code breaks existing
 Execution was automated using this script generated using AI:- `tools/run_tests.txt`
 
 vm.c: 94 - 97 (Native functions)
+
+Used for the image in slide 8(for a better visual representation)
